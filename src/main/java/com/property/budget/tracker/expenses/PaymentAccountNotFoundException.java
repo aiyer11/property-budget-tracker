@@ -1,4 +1,4 @@
-package com.property.budget.tracker.exceptions;
+package com.property.budget.tracker.expenses;
 
 public class PaymentAccountNotFoundException extends RuntimeException {
 

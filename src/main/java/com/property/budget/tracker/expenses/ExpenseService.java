@@ -1,7 +1,5 @@
 package com.property.budget.tracker.expenses;
 
-import com.property.budget.tracker.exceptions.ExpenseNotFoundException;
-
 import org.springframework.stereotype.Service;
 
 import java.util.Date;

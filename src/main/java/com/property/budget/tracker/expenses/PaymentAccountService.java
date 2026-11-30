@@ -1,8 +1,8 @@
 package com.property.budget.tracker.expenses;
 
-import com.property.budget.tracker.exceptions.PaymentAccountNotFoundException;
-
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 public class PaymentAccountService {
@@ -40,5 +40,17 @@ public class PaymentAccountService {
                         .orElseThrow(() -> new PaymentAccountNotFoundException(id));
         paymentAccount.setActive(false);
         paymentAccountRepository.save(paymentAccount);
+    }
+
+    public List<PaymentAccount> findByIsActiveTrueOrderByNameAsc() {
+        return paymentAccountRepository.findByIsActiveTrueOrderByNameAsc();
+    }
+
+    public boolean existsByNameIgnoreCase(String name) {
+        return paymentAccountRepository.existsByNameIgnoreCase(name);
+    }
+
+    public boolean existsByNameIgnoreCaseAndIdNot(String name, Long id) {
+        return paymentAccountRepository.existsByNameIgnoreCaseAndIdNot(name, id);
     }
 }

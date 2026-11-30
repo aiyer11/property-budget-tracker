@@ -1,4 +1,4 @@
-package com.property.budget.tracker.exceptions;
+package com.property.budget.tracker;
 
 import com.property.budget.tracker.categories.CategoryNotFoundException;
 import com.property.budget.tracker.categories.DuplicateCategoryException;
