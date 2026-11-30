@@ -1,9 +1,11 @@
 package com.property.budget.tracker.expenses;
 
 import com.property.budget.tracker.exceptions.ExpenseNotFoundException;
+
+import org.springframework.stereotype.Service;
+
 import java.util.Date;
 import java.util.List;
-import org.springframework.stereotype.Service;
 
 @Service
 public class ExpenseService {
@@ -14,7 +16,13 @@ public class ExpenseService {
         this.expenseRepository = expenseRepository;
     }
 
-    public Expense createExpense(Date date, String description, Long categoryId, Double amount, PaymentAccount paymentAccount, String note) {
+    public Expense createExpense(
+            Date date,
+            String description,
+            Long categoryId,
+            Double amount,
+            PaymentAccount paymentAccount,
+            String note) {
         Expense expense = new Expense();
         expense.setDate(date);
         expense.setDescription(description);
@@ -26,9 +34,16 @@ public class ExpenseService {
         return expenseRepository.save(expense);
     }
 
-    public Expense updateExpense(Long id, Date date, String description, Long categoryId, Double amount, PaymentAccount paymentAccount, String note) {
-        Expense expense = expenseRepository.findById(id).orElseThrow(() ->
-                new ExpenseNotFoundException(id));
+    public Expense updateExpense(
+            Long id,
+            Date date,
+            String description,
+            Long categoryId,
+            Double amount,
+            PaymentAccount paymentAccount,
+            String note) {
+        Expense expense =
+                expenseRepository.findById(id).orElseThrow(() -> new ExpenseNotFoundException(id));
         expense.setDate(date);
         expense.setDescription(description);
         expense.setCategoryId(categoryId);
@@ -40,8 +55,8 @@ public class ExpenseService {
     }
 
     public void deleteExpense(Long id) {
-        Expense expense = expenseRepository.findById(id).orElseThrow(() ->
-                new ExpenseNotFoundException(id));
+        Expense expense =
+                expenseRepository.findById(id).orElseThrow(() -> new ExpenseNotFoundException(id));
         expenseRepository.delete(expense);
     }
 

@@ -9,11 +9,14 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import java.time.LocalDateTime;
-import java.util.Date;
+
 import lombok.Getter;
 import lombok.Setter;
+
 import org.hibernate.annotations.CreationTimestamp;
+
+import java.time.LocalDateTime;
+import java.util.Date;
 
 @Entity
 @Table(name = "expenses")
@@ -41,8 +44,7 @@ public class Expense {
     @JoinColumn(name = "payment_account_id", nullable = false)
     private PaymentAccount paymentAccount;
 
-    @Column
-    private String note;
+    @Column private String note;
 
     @Column(nullable = false, updatable = false)
     @CreationTimestamp

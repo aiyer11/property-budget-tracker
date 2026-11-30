@@ -9,11 +9,13 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.property.budget.tracker.exceptions.ExpenseNotFoundException;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 
 class ExpenseServiceTest {
 
@@ -33,8 +35,9 @@ class ExpenseServiceTest {
         when(expenseRepository.save(any(Expense.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
-        Expense result = expenseService.createExpense(
-                date, "Groceries", 2L, 45.50, paymentAccount, "Weekly shop");
+        Expense result =
+                expenseService.createExpense(
+                        date, "Groceries", 2L, 45.50, paymentAccount, "Weekly shop");
 
         assertEquals(date, result.getDate());
         assertEquals("Groceries", result.getDescription());
@@ -53,8 +56,9 @@ class ExpenseServiceTest {
         when(expenseRepository.findById(1L)).thenReturn(Optional.of(expense));
         when(expenseRepository.save(expense)).thenReturn(expense);
 
-        Expense result = expenseService.updateExpense(
-                1L, date, "Rent", 3L, 1200.00, paymentAccount, "November rent");
+        Expense result =
+                expenseService.updateExpense(
+                        1L, date, "Rent", 3L, 1200.00, paymentAccount, "November rent");
 
         assertSame(expense, result);
         assertEquals(date, result.getDate());
@@ -71,10 +75,18 @@ class ExpenseServiceTest {
     void updateMissingExpenseThrows() {
         when(expenseRepository.findById(7L)).thenReturn(Optional.empty());
 
-        ExpenseNotFoundException exception = assertThrows(
-                ExpenseNotFoundException.class,
-                () -> expenseService.updateExpense(
-                        7L, new Date(), "Rent", 3L, 1200.00, new PaymentAccount(), null));
+        ExpenseNotFoundException exception =
+                assertThrows(
+                        ExpenseNotFoundException.class,
+                        () ->
+                                expenseService.updateExpense(
+                                        7L,
+                                        new Date(),
+                                        "Rent",
+                                        3L,
+                                        1200.00,
+                                        new PaymentAccount(),
+                                        null));
 
         assertEquals("Expense not found with id: 7", exception.getMessage());
     }
@@ -94,8 +106,9 @@ class ExpenseServiceTest {
     void deleteMissingExpenseThrows() {
         when(expenseRepository.findById(7L)).thenReturn(Optional.empty());
 
-        ExpenseNotFoundException exception = assertThrows(
-                ExpenseNotFoundException.class, () -> expenseService.deleteExpense(7L));
+        ExpenseNotFoundException exception =
+                assertThrows(
+                        ExpenseNotFoundException.class, () -> expenseService.deleteExpense(7L));
 
         assertEquals("Expense not found with id: 7", exception.getMessage());
     }
