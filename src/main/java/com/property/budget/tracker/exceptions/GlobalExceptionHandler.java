@@ -1,5 +1,10 @@
 package com.property.budget.tracker.exceptions;
 
+import com.property.budget.tracker.categories.CategoryNotFoundException;
+import com.property.budget.tracker.categories.DuplicateCategoryException;
+import com.property.budget.tracker.categories.InvalidCategoryException;
+import com.property.budget.tracker.expenses.PaymentAccountNotFoundException;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -13,6 +18,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(CategoryNotFoundException.class)
     public ResponseEntity<ProblemDetail> handleNotFound(CategoryNotFoundException ex) {
         return problem(HttpStatus.NOT_FOUND, "Category not found", ex.getMessage());
+    }
+
+    @ExceptionHandler(PaymentAccountNotFoundException.class)
+    public ResponseEntity<ProblemDetail> handlePaymentAccountNotFound(
+            PaymentAccountNotFoundException ex) {
+        return problem(HttpStatus.NOT_FOUND, "Payment account not found", ex.getMessage());
     }
 
     @ExceptionHandler(InvalidCategoryException.class)

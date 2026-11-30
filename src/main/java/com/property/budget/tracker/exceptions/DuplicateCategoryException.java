@@ -1,4 +1,4 @@
-package com.property.budget.tracker.exceptions;
+package com.property.budget.tracker.categories;
 
 public class DuplicateCategoryException extends RuntimeException {
     public DuplicateCategoryException(String name) {

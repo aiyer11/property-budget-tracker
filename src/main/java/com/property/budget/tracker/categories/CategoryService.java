@@ -1,9 +1,5 @@
 package com.property.budget.tracker.categories;
 
-import com.property.budget.tracker.exceptions.CategoryNotFoundException;
-import com.property.budget.tracker.exceptions.DuplicateCategoryException;
-import com.property.budget.tracker.exceptions.InvalidCategoryException;
-
 import org.springframework.stereotype.Service;
 
 import java.util.List;
