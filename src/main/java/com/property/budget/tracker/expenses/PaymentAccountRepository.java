@@ -1,14 +1,13 @@
 package com.property.budget.tracker.expenses;
 
-import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface PaymentAccountRepository
-  extends JpaRepository<PaymentAccount, Long>
-{
-  List<PaymentAccount> findByIsActiveTrueOrderByNameAsc();
+import java.util.List;
 
-  boolean existsByNameIgnoreCase(String name);
+public interface PaymentAccountRepository extends JpaRepository<PaymentAccount, Long> {
+    List<PaymentAccount> findByIsActiveTrueOrderByNameAsc();
 
-  boolean existsByNameIgnoreCaseAndIdNot(String name, Long id);
+    boolean existsByNameIgnoreCase(String name);
+
+    boolean existsByNameIgnoreCaseAndIdNot(String name, Long id);
 }

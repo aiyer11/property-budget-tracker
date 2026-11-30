@@ -1,5 +1,43 @@
-#!/bin/sh
-set -eu
+#!/usr/bin/env bash
+set -euo pipefail
 
 repo_root=$(git rev-parse --show-toplevel)
-exec sh "$repo_root/mvnw" spotless:apply
+cd "$repo_root"
+
+mapfile -d '' staged_java_files < <(
+	git diff --cached --name-only -z --diff-filter=ACMRT -- '*.java'
+)
+
+before_hashes=()
+clean_before=()
+for file in "${staged_java_files[@]}"; do
+	before_hashes+=("$(git hash-object -- "$file")")
+	if git diff --quiet -- "$file"; then
+		clean_before+=(true)
+	else
+		clean_before+=(false)
+	fi
+done
+
+sh "$repo_root/mvnw" spotless:apply
+
+formatting_changed=false
+for index in "${!staged_java_files[@]}"; do
+	file=${staged_java_files[$index]}
+	after_hash=$(git hash-object -- "$file")
+	if [[ "${before_hashes[$index]}" != "$after_hash" ]]; then
+		formatting_changed=true
+		if [[ "${clean_before[$index]}" == true ]]; then
+			git add -- "$file"
+			printf 'Restaged Spotless-formatted file: %s\n' "$file"
+		else
+			printf 'Not restaging %s because it had unstaged changes before formatting.\n' "$file"
+		fi
+	fi
+done
+
+if [[ "$formatting_changed" == true ]]; then
+	printf '%s\n' \
+		"Spotless reformatted staged Java files. Commit stopped; review the staged formatting changes and commit again."
+	exit 1
+fi
