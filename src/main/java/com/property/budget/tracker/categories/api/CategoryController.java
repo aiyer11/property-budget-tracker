@@ -1,4 +1,7 @@
-package com.property.budget.tracker.categories;
+package com.property.budget.tracker.categories.api;
+
+import com.property.budget.tracker.categories.application.CategoryService;
+import com.property.budget.tracker.categories.domain.Category;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;

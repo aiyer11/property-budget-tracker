@@ -1,5 +1,7 @@
 package com.property.budget.tracker.categories;
 
+import com.property.budget.tracker.categories.domain.Category;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

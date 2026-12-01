@@ -1,8 +1,7 @@
 package com.property.budget.tracker.expenses.api;
 
-import com.property.budget.tracker.categories.CategoryService;
-import com.property.budget.tracker.expenses.ExpenseService;
-import com.property.budget.tracker.expenses.domain.Expense;
+import com.property.budget.tracker.categories.application.CategoryService;
+import com.property.budget.tracker.expenses.application.ExpenseService;
 
 import jakarta.validation.Valid;
 
@@ -17,7 +16,6 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/expenses")
 public class ExpenseController {
     private final ExpenseService expenseService;
-    private final CategoryService categoryService;
 
     public ExpenseController(ExpenseService expenseService, CategoryService categoryService) {
         this.expenseService = expenseService;
@@ -27,7 +25,7 @@ public class ExpenseController {
     @PostMapping("/createExpense")
     public ResponseEntity<ExpenseResponse> createExpense(
             @Valid @RequestBody ExpenseRequest expenseRequest) {
-        Expense expense =
+        ExpenseResponse expenseResponse =
                 expenseService.createExpense(
                         expenseRequest.date(),
                         expenseRequest.description(),
@@ -36,10 +34,6 @@ public class ExpenseController {
                         expenseRequest.paymentAccountId(),
                         expenseRequest.note());
 
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(
-                        ExpenseResponse.from(
-                                expense,
-                                categoryService.getCategorySummaryById(expense.getCategoryId())));
+        return ResponseEntity.status(HttpStatus.CREATED).body(expenseResponse);
     }
 }

@@ -1,6 +1,6 @@
 package com.property.budget.tracker.expenses.api;
 
-import com.property.budget.tracker.categories.CategorySummary;
+import com.property.budget.tracker.categories.api.CategorySummary;
 import com.property.budget.tracker.expenses.domain.Expense;
 
 import java.math.BigDecimal;

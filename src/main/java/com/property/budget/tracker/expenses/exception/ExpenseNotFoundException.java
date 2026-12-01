@@ -1,4 +1,4 @@
-package com.property.budget.tracker.expenses;
+package com.property.budget.tracker.expenses.exception;
 
 public class ExpenseNotFoundException extends RuntimeException {
 

@@ -1,4 +1,4 @@
-package com.property.budget.tracker.categories;
+package com.property.budget.tracker.categories.exceptions;
 
 public class CategoryNotFoundException extends RuntimeException {
 

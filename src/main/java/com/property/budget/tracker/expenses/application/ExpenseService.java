@@ -1,9 +1,16 @@
-package com.property.budget.tracker.expenses;
+package com.property.budget.tracker.expenses.application;
 
+import com.property.budget.tracker.categories.api.CategorySummary;
+import com.property.budget.tracker.categories.application.CategoryService;
+import com.property.budget.tracker.expenses.api.ExpenseResponse;
 import com.property.budget.tracker.expenses.domain.Expense;
-import com.property.budget.tracker.expenses.domain.ExpenseRepository;
 import com.property.budget.tracker.expenses.domain.PaymentAccount;
-import com.property.budget.tracker.expenses.domain.PaymentAccountRepository;
+import com.property.budget.tracker.expenses.exception.ExpenseNotFoundException;
+import com.property.budget.tracker.expenses.exception.PaymentAccountNotFoundException;
+import com.property.budget.tracker.expenses.persistance.ExpenseRepository;
+import com.property.budget.tracker.expenses.persistance.PaymentAccountRepository;
+
+import jakarta.transaction.Transactional;
 
 import org.springframework.stereotype.Service;
 
@@ -16,28 +23,33 @@ public class ExpenseService {
 
     private final ExpenseRepository expenseRepository;
     private final PaymentAccountRepository paymentAccountRepository;
+    private final CategoryService categoryService;
 
     public ExpenseService(
             ExpenseRepository expenseRepository,
-            PaymentAccountRepository paymentAccountRepository) {
+            PaymentAccountRepository paymentAccountRepository,
+            CategoryService categoryService) {
         this.expenseRepository = expenseRepository;
         this.paymentAccountRepository = paymentAccountRepository;
+        this.categoryService = categoryService;
     }
 
-    public Expense createExpense(
+    @Transactional
+    public ExpenseResponse createExpense(
             LocalDate date,
             String description,
             Long categoryId,
             BigDecimal amount,
             Long paymentAccountId,
             String note) {
-        Expense expense = new Expense();
 
+        CategorySummary category =
+                categoryId == null ? null : categoryService.getCategorySummaryById(categoryId);
         PaymentAccount paymentAccount =
                 paymentAccountRepository
                         .findById(paymentAccountId)
                         .orElseThrow(() -> new PaymentAccountNotFoundException(paymentAccountId));
-
+        Expense expense = new Expense();
         expense.setDate(date);
         expense.setDescription(description);
         expense.setCategoryId(categoryId);
@@ -45,7 +57,9 @@ public class ExpenseService {
         expense.setPaymentAccount(paymentAccount);
         expense.setNote(note);
 
-        return expenseRepository.save(expense);
+        Expense savedExpense = expenseRepository.save(expense);
+
+        return ExpenseResponse.from(savedExpense, category);
     }
 
     public Expense updateExpense(

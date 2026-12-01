@@ -1,4 +1,4 @@
-package com.property.budget.tracker.categories;
+package com.property.budget.tracker.categories.domain;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

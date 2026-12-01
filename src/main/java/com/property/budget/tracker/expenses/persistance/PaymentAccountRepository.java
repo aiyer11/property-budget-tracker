@@ -1,4 +1,6 @@
-package com.property.budget.tracker.expenses.domain;
+package com.property.budget.tracker.expenses.persistance;
+
+import com.property.budget.tracker.expenses.domain.PaymentAccount;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 

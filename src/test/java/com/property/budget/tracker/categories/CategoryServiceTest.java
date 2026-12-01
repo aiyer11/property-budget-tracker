@@ -11,6 +11,13 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.property.budget.tracker.categories.api.CategorySummary;
+import com.property.budget.tracker.categories.application.CategoryService;
+import com.property.budget.tracker.categories.domain.Category;
+import com.property.budget.tracker.categories.exceptions.CategoryNotFoundException;
+import com.property.budget.tracker.categories.exceptions.DuplicateCategoryException;
+import com.property.budget.tracker.categories.exceptions.InvalidCategoryException;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

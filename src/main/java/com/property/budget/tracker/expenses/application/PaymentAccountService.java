@@ -1,7 +1,8 @@
-package com.property.budget.tracker.expenses;
+package com.property.budget.tracker.expenses.application;
 
 import com.property.budget.tracker.expenses.domain.PaymentAccount;
-import com.property.budget.tracker.expenses.domain.PaymentAccountRepository;
+import com.property.budget.tracker.expenses.exception.PaymentAccountNotFoundException;
+import com.property.budget.tracker.expenses.persistance.PaymentAccountRepository;
 
 import org.springframework.stereotype.Service;
 
