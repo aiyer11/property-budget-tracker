@@ -1,8 +1,8 @@
-package com.property.budget.tracker.expenses;
+package com.property.budget.tracker.expenses.domain;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 public interface ExpenseRepository extends JpaRepository<Expense, Long> {
@@ -10,7 +10,7 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
 
     List<Expense> findAllByOrderByPaymentAccount();
 
-    List<Expense> findByDateBetweenOrderByDateDesc(Date start, Date end);
+    List<Expense> findByDateBetweenOrderByDateDesc(LocalDate start, LocalDate end);
 
     List<Expense> findByPaymentAccountIdOrderByDateDesc(Long paymentAccountId);
 

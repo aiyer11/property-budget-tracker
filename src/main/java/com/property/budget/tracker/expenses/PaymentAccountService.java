@@ -1,5 +1,8 @@
 package com.property.budget.tracker.expenses;
 
+import com.property.budget.tracker.expenses.domain.PaymentAccount;
+import com.property.budget.tracker.expenses.domain.PaymentAccountRepository;
+
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -14,12 +17,7 @@ public class PaymentAccountService {
     }
 
     public PaymentAccount createPaymentAccount(Long id, String name, boolean isActive) {
-        PaymentAccount paymentAccount = new PaymentAccount();
-        paymentAccount.setId(id);
-        paymentAccount.setName(name);
-        paymentAccount.setActive(isActive);
-
-        return paymentAccountRepository.save(paymentAccount);
+        return paymentAccountRepository.save(new PaymentAccount(id, name, isActive));
     }
 
     public PaymentAccount updatePaymentAccount(Long id, String name, boolean isActive) {

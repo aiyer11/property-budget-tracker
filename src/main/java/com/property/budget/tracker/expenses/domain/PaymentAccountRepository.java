@@ -1,4 +1,4 @@
-package com.property.budget.tracker.expenses;
+package com.property.budget.tracker.expenses.domain;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 

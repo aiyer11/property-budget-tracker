@@ -1,4 +1,4 @@
-package com.property.budget.tracker.expenses;
+package com.property.budget.tracker.expenses.domain;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -15,8 +15,9 @@ import lombok.Setter;
 
 import org.hibernate.annotations.CreationTimestamp;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Date;
 
 @Entity
 @Table(name = "expenses")
@@ -29,7 +30,7 @@ public class Expense {
     private Long id;
 
     @Column(nullable = false)
-    private Date date;
+    private LocalDate date;
 
     @Column(nullable = false)
     private String description;
@@ -37,8 +38,8 @@ public class Expense {
     @Column(name = "category_id", nullable = false)
     private Long categoryId;
 
-    @Column(nullable = false)
-    private Double amount;
+    @Column(nullable = false, precision = 12, scale = 2)
+    private BigDecimal amount;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "payment_account_id", nullable = false)

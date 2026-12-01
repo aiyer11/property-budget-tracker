@@ -84,6 +84,11 @@ public class CategoryService {
         categoryRepository.save(category);
     }
 
+    public CategorySummary getCategorySummaryById(Long id) {
+        Category category = findById(id);
+        return new CategorySummary(category.getId(), category.getName(), category.getType());
+    }
+
     private static String requireText(String value, String field) {
         if (value == null || value.isBlank()) {
             throw new InvalidCategoryException(field + " must not be blank");

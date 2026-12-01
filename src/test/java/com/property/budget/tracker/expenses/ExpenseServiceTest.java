@@ -8,10 +8,16 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.property.budget.tracker.expenses.domain.Expense;
+import com.property.budget.tracker.expenses.domain.ExpenseRepository;
+import com.property.budget.tracker.expenses.domain.PaymentAccount;
+import com.property.budget.tracker.expenses.domain.PaymentAccountRepository;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.Date;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,28 +25,34 @@ class ExpenseServiceTest {
 
     private ExpenseRepository expenseRepository;
     private ExpenseService expenseService;
+    private PaymentAccountRepository paymentAccountRepository;
 
     @BeforeEach
     void setUp() {
         expenseRepository = mock(ExpenseRepository.class);
-        expenseService = new ExpenseService(expenseRepository);
+        paymentAccountRepository = mock(PaymentAccountRepository.class);
+        expenseService = new ExpenseService(expenseRepository, paymentAccountRepository);
     }
 
     @Test
     void testCreateExpense() {
-        Date date = new Date();
-        PaymentAccount paymentAccount = new PaymentAccount();
+        LocalDate date = LocalDate.now();
+        PaymentAccount paymentAccount = new PaymentAccount(1L, "Bank Account", true);
+        when(paymentAccountRepository.findById(1L)).thenReturn(Optional.of(paymentAccount));
+        when(expenseRepository.save(any(Expense.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+        when(paymentAccountRepository.findById(1L)).thenReturn(Optional.of(paymentAccount));
         when(expenseRepository.save(any(Expense.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
         Expense result =
                 expenseService.createExpense(
-                        date, "Groceries", 2L, 45.50, paymentAccount, "Weekly shop");
+                        date, "Groceries", 2L, BigDecimal.valueOf(45.50), 1L, "Weekly shop");
 
         assertEquals(date, result.getDate());
         assertEquals("Groceries", result.getDescription());
         assertEquals(2L, result.getCategoryId());
-        assertEquals(45.50, result.getAmount());
+        assertEquals(BigDecimal.valueOf(45.50), result.getAmount());
         assertSame(paymentAccount, result.getPaymentAccount());
         assertEquals("Weekly shop", result.getNote());
         verify(expenseRepository).save(result);
@@ -48,21 +60,27 @@ class ExpenseServiceTest {
 
     @Test
     void testUpdateExpense() {
-        Date date = new Date();
-        PaymentAccount paymentAccount = new PaymentAccount();
+        LocalDate date = LocalDate.now();
+        PaymentAccount paymentAccount = new PaymentAccount(1L, "Bank Account", true);
+        when(paymentAccountRepository.findById(1L)).thenReturn(Optional.of(paymentAccount));
+        when(expenseRepository.save(any(Expense.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+        when(paymentAccountRepository.findById(1L)).thenReturn(Optional.of(paymentAccount));
+        when(expenseRepository.save(any(Expense.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
         Expense expense = new Expense();
         when(expenseRepository.findById(1L)).thenReturn(Optional.of(expense));
         when(expenseRepository.save(expense)).thenReturn(expense);
 
         Expense result =
                 expenseService.updateExpense(
-                        1L, date, "Rent", 3L, 1200.00, paymentAccount, "November rent");
+                        1L, date, "Rent", 3L, BigDecimal.valueOf(1200.00), 1L, "November rent");
 
         assertSame(expense, result);
         assertEquals(date, result.getDate());
         assertEquals("Rent", result.getDescription());
         assertEquals(3L, result.getCategoryId());
-        assertEquals(1200.00, result.getAmount());
+        assertEquals(BigDecimal.valueOf(1200.00), result.getAmount());
         assertSame(paymentAccount, result.getPaymentAccount());
         assertEquals("November rent", result.getNote());
         verify(expenseRepository).findById(1L);
@@ -79,11 +97,11 @@ class ExpenseServiceTest {
                         () ->
                                 expenseService.updateExpense(
                                         7L,
-                                        new Date(),
+                                        LocalDate.now(),
                                         "Rent",
                                         3L,
-                                        1200.00,
-                                        new PaymentAccount(),
+                                        BigDecimal.valueOf(1200.00),
+                                        1L,
                                         null));
 
         assertEquals("Expense not found with id: 7", exception.getMessage());
@@ -133,8 +151,8 @@ class ExpenseServiceTest {
 
     @Test
     void testFindByDateBetweenOrderByDateDesc() {
-        Date start = new Date(1_000L);
-        Date end = new Date(2_000L);
+        LocalDate start = LocalDate.of(2023, 1, 1);
+        LocalDate end = LocalDate.of(2023, 12, 31);
         List<Expense> expenses = List.of(new Expense());
         when(expenseRepository.findByDateBetweenOrderByDateDesc(start, end)).thenReturn(expenses);
 

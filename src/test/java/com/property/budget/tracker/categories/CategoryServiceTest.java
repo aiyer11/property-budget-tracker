@@ -251,4 +251,31 @@ class CategoryServiceTest {
         assertFalse(category.isActive());
         verify(categoryRepository).save(category);
     }
+
+    @Test
+    void testGetCategorySummaryById() {
+        Category category = new Category();
+        category.setId(1L);
+        category.setName("Housing");
+        category.setType("EXPENSE");
+        when(categoryRepository.findById(1L)).thenReturn(Optional.of(category));
+
+        CategorySummary result = categoryService.getCategorySummaryById(1L);
+
+        assertEquals(new CategorySummary(1L, "Housing", "EXPENSE"), result);
+        verify(categoryRepository).findById(1L);
+    }
+
+    @Test
+    void getCategorySummaryByIdMissingCategoryThrows() {
+        when(categoryRepository.findById(7L)).thenReturn(Optional.empty());
+
+        CategoryNotFoundException exception =
+                assertThrows(
+                        CategoryNotFoundException.class,
+                        () -> categoryService.getCategorySummaryById(7L));
+
+        assertEquals("Category not found with id: 7", exception.getMessage());
+        verify(categoryRepository).findById(7L);
+    }
 }
