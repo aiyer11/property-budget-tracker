@@ -1,4 +1,4 @@
-package com.property.budget.tracker.categories;
+package com.property.budget.tracker.categories.persistance;
 
 import com.property.budget.tracker.categories.domain.Category;
 

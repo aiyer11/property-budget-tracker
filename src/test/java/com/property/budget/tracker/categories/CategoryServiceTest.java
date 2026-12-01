@@ -17,6 +17,7 @@ import com.property.budget.tracker.categories.domain.Category;
 import com.property.budget.tracker.categories.exceptions.CategoryNotFoundException;
 import com.property.budget.tracker.categories.exceptions.DuplicateCategoryException;
 import com.property.budget.tracker.categories.exceptions.InvalidCategoryException;
+import com.property.budget.tracker.categories.persistance.CategoryRepository;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

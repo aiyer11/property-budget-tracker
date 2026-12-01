@@ -1,6 +1,5 @@
 package com.property.budget.tracker.expenses.api;
 
-import com.property.budget.tracker.categories.application.CategoryService;
 import com.property.budget.tracker.expenses.application.ExpenseService;
 
 import jakarta.validation.Valid;
@@ -17,9 +16,8 @@ import org.springframework.web.bind.annotation.RestController;
 public class ExpenseController {
     private final ExpenseService expenseService;
 
-    public ExpenseController(ExpenseService expenseService, CategoryService categoryService) {
+    public ExpenseController(ExpenseService expenseService) {
         this.expenseService = expenseService;
-        this.categoryService = categoryService;
     }
 
     @PostMapping("/createExpense")

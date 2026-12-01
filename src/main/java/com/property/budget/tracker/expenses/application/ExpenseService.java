@@ -1,7 +1,7 @@
 package com.property.budget.tracker.expenses.application;
 
+import com.property.budget.tracker.categories.api.CategoryLookup;
 import com.property.budget.tracker.categories.api.CategorySummary;
-import com.property.budget.tracker.categories.application.CategoryService;
 import com.property.budget.tracker.expenses.api.ExpenseResponse;
 import com.property.budget.tracker.expenses.domain.Expense;
 import com.property.budget.tracker.expenses.domain.PaymentAccount;
@@ -23,15 +23,15 @@ public class ExpenseService {
 
     private final ExpenseRepository expenseRepository;
     private final PaymentAccountRepository paymentAccountRepository;
-    private final CategoryService categoryService;
+    private final CategoryLookup categoryLookup;
 
     public ExpenseService(
             ExpenseRepository expenseRepository,
             PaymentAccountRepository paymentAccountRepository,
-            CategoryService categoryService) {
+            CategoryLookup categoryLookup) {
         this.expenseRepository = expenseRepository;
         this.paymentAccountRepository = paymentAccountRepository;
-        this.categoryService = categoryService;
+        this.categoryLookup = categoryLookup;
     }
 
     @Transactional
@@ -44,7 +44,7 @@ public class ExpenseService {
             String note) {
 
         CategorySummary category =
-                categoryId == null ? null : categoryService.getCategorySummaryById(categoryId);
+                categoryId == null ? null : categoryLookup.getCategorySummaryById(categoryId);
         PaymentAccount paymentAccount =
                 paymentAccountRepository
                         .findById(paymentAccountId)

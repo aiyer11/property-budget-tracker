@@ -8,8 +8,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.property.budget.tracker.categories.api.CategoryLookup;
 import com.property.budget.tracker.categories.api.CategorySummary;
-import com.property.budget.tracker.categories.application.CategoryService;
 import com.property.budget.tracker.expenses.api.ExpenseResponse;
 import com.property.budget.tracker.expenses.api.PaymentAccountSummary;
 import com.property.budget.tracker.expenses.application.ExpenseService;
@@ -31,16 +31,16 @@ class ExpenseServiceTest {
 
     private ExpenseRepository expenseRepository;
     private ExpenseService expenseService;
-    private CategoryService categoryService;
+    private CategoryLookup categoryLookup;
     private PaymentAccountRepository paymentAccountRepository;
 
     @BeforeEach
     void setUp() {
         expenseRepository = mock(ExpenseRepository.class);
         paymentAccountRepository = mock(PaymentAccountRepository.class);
-        categoryService = mock(CategoryService.class);
+        categoryLookup = mock(CategoryLookup.class);
         expenseService =
-                new ExpenseService(expenseRepository, paymentAccountRepository, categoryService);
+                new ExpenseService(expenseRepository, paymentAccountRepository, categoryLookup);
     }
 
     @Test
@@ -48,7 +48,7 @@ class ExpenseServiceTest {
         LocalDate date = LocalDate.of(2023, 11, 1);
         PaymentAccount paymentAccount = new PaymentAccount(1L, "Bank Account", true);
         CategorySummary category = new CategorySummary(2L, "Groceries", "EXPENSE");
-        when(categoryService.getCategorySummaryById(2L)).thenReturn(category);
+        when(categoryLookup.getCategorySummaryById(2L)).thenReturn(category);
         when(paymentAccountRepository.findById(1L)).thenReturn(Optional.of(paymentAccount));
         when(expenseRepository.save(any(Expense.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
@@ -63,7 +63,7 @@ class ExpenseServiceTest {
         assertEquals(category, result.category());
         assertEquals(new PaymentAccountSummary(1L, "Bank Account"), result.paymentAccount());
         assertEquals("Weekly shop", result.note());
-        verify(categoryService).getCategorySummaryById(2L);
+        verify(categoryLookup).getCategorySummaryById(2L);
         verify(paymentAccountRepository).findById(1L);
         verify(expenseRepository).save(any(Expense.class));
     }

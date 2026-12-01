@@ -1,18 +1,19 @@
 package com.property.budget.tracker.categories.application;
 
-import com.property.budget.tracker.categories.CategoryRepository;
+import com.property.budget.tracker.categories.api.CategoryLookup;
 import com.property.budget.tracker.categories.api.CategorySummary;
 import com.property.budget.tracker.categories.domain.Category;
 import com.property.budget.tracker.categories.exceptions.CategoryNotFoundException;
 import com.property.budget.tracker.categories.exceptions.DuplicateCategoryException;
 import com.property.budget.tracker.categories.exceptions.InvalidCategoryException;
+import com.property.budget.tracker.categories.persistance.CategoryRepository;
 
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
-public class CategoryService {
+public class CategoryService implements CategoryLookup {
 
     private final CategoryRepository categoryRepository;
 
@@ -91,6 +92,7 @@ public class CategoryService {
         categoryRepository.save(category);
     }
 
+    @Override
     public CategorySummary getCategorySummaryById(Long id) {
         Category category = findById(id);
         return new CategorySummary(category.getId(), category.getName(), category.getType());
