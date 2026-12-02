@@ -2,7 +2,9 @@ package com.property.budget.tracker.expenses.application;
 
 import com.property.budget.tracker.categories.api.CategoryLookup;
 import com.property.budget.tracker.categories.api.CategorySummary;
+import com.property.budget.tracker.expenses.api.CreateExpenseRequest;
 import com.property.budget.tracker.expenses.api.ExpenseResponse;
+import com.property.budget.tracker.expenses.api.UpdateExpenseRequest;
 import com.property.budget.tracker.expenses.domain.Expense;
 import com.property.budget.tracker.expenses.domain.PaymentAccount;
 import com.property.budget.tracker.expenses.exception.ExpenseNotFoundException;
@@ -14,7 +16,6 @@ import jakarta.transaction.Transactional;
 
 import org.springframework.stereotype.Service;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -35,57 +36,66 @@ public class ExpenseService {
     }
 
     @Transactional
-    public ExpenseResponse createExpense(
-            LocalDate date,
-            String description,
-            Long categoryId,
-            BigDecimal amount,
-            Long paymentAccountId,
-            String note) {
+    public ExpenseResponse createExpense(CreateExpenseRequest request) {
 
         CategorySummary category =
-                categoryId == null ? null : categoryLookup.getCategorySummaryById(categoryId);
+                request.categoryId() == null
+                        ? null
+                        : categoryLookup.getCategorySummaryById(request.categoryId());
         PaymentAccount paymentAccount =
                 paymentAccountRepository
-                        .findById(paymentAccountId)
-                        .orElseThrow(() -> new PaymentAccountNotFoundException(paymentAccountId));
+                        .findById(request.paymentAccountId())
+                        .orElseThrow(() ->
+                                new PaymentAccountNotFoundException(request.paymentAccountId()));
         Expense expense = new Expense();
-        expense.setDate(date);
-        expense.setDescription(description);
-        expense.setCategoryId(categoryId);
-        expense.setAmount(amount);
+        expense.setDate(request.date());
+        expense.setDescription(request.description());
+        expense.setCategoryId(request.categoryId());
+        expense.setAmount(request.amount());
         expense.setPaymentAccount(paymentAccount);
-        expense.setNote(note);
+        expense.setNote(request.note());
 
         Expense savedExpense = expenseRepository.save(expense);
 
         return ExpenseResponse.from(savedExpense, category);
     }
 
-    public Expense updateExpense(
-            Long id,
-            LocalDate date,
-            String description,
-            Long categoryId,
-            BigDecimal amount,
-            Long paymentAccountId,
-            String note) {
+    @Transactional
+    public ExpenseResponse updateExpense(Long expenseId, UpdateExpenseRequest request) {
         Expense expense =
-                expenseRepository.findById(id).orElseThrow(() -> new ExpenseNotFoundException(id));
-        expense.setDate(date);
-        expense.setDescription(description);
-        expense.setCategoryId(categoryId);
-        expense.setAmount(amount);
+                expenseRepository
+                        .findById(expenseId)
+                        .orElseThrow(() -> new ExpenseNotFoundException(expenseId));
 
-        PaymentAccount paymentAccount =
-                paymentAccountRepository
-                        .findById(paymentAccountId)
-                        .orElseThrow(() -> new PaymentAccountNotFoundException(paymentAccountId));
+        if (request.date().isPresent()) {
+            expense.setDate(request.date().get());
+        }
+        if (request.description().isPresent()) {
+            expense.setDescription(request.description().get());
+        }
+        if (request.amount().isPresent()) {
+            expense.setAmount(request.amount().get());
+        }
+        if (request.paymentAccountId().isPresent()) {
+            Long accountId = request.paymentAccountId().get();
+            PaymentAccount account =
+                    paymentAccountRepository
+                            .findById(accountId)
+                            .orElseThrow(() -> new PaymentAccountNotFoundException(accountId));
+            expense.setPaymentAccount(account);
+        }
+        if (request.categoryId().isPresent()) {
+            expense.setCategoryId(request.categoryId().get());
+        }
+        if (request.note().isPresent()) {
+            expense.setNote(request.note().get());
+        }
 
-        expense.setPaymentAccount(paymentAccount);
-        expense.setNote(note);
+        Long categoryId = expense.getCategoryId();
+        CategorySummary category =
+                categoryId == null ? null : categoryLookup.getCategorySummaryById(categoryId);
 
-        return expenseRepository.save(expense);
+        return ExpenseResponse.from(expense, category);
     }
 
     public void deleteExpense(Long id) {
@@ -94,23 +104,39 @@ public class ExpenseService {
         expenseRepository.delete(expense);
     }
 
-    public List<Expense> findAllByOrderByDateDesc() {
-        return expenseRepository.findAllByOrderByDateDesc();
+    public List<ExpenseResponse> findAllByOrderByDateDesc() {
+        return mapToExpenseResponseList(expenseRepository.findAllByOrderByDateDesc());
     }
 
-    public List<Expense> findAllByOrderByPaymentAccount() {
-        return expenseRepository.findAllByOrderByPaymentAccount();
+    public List<ExpenseResponse> findAllByOrderByPaymentAccount() {
+        return mapToExpenseResponseList(expenseRepository.findAllByOrderByPaymentAccount());
     }
 
-    public List<Expense> findByDateBetweenOrderByDateDesc(LocalDate start, LocalDate end) {
-        return expenseRepository.findByDateBetweenOrderByDateDesc(start, end);
+    public List<ExpenseResponse> findByDateBetweenOrderByDateDesc(LocalDate start, LocalDate end) {
+        return mapToExpenseResponseList(
+                expenseRepository.findByDateBetweenOrderByDateDesc(start, end));
     }
 
-    public List<Expense> findByPaymentAccountIdOrderByDateDesc(Long paymentAccountId) {
-        return expenseRepository.findByPaymentAccountIdOrderByDateDesc(paymentAccountId);
+    public List<ExpenseResponse> findByPaymentAccountIdOrderByDateDesc(Long paymentAccountId) {
+        return mapToExpenseResponseList(
+                expenseRepository.findByPaymentAccountIdOrderByDateDesc(paymentAccountId));
     }
 
-    public List<Expense> findByCategoryIdOrderByDateDesc(Long categoryId) {
-        return expenseRepository.findByCategoryIdOrderByDateDesc(categoryId);
+    public List<ExpenseResponse> findByCategoryIdOrderByDateDesc(Long categoryId) {
+        return mapToExpenseResponseList(
+                expenseRepository.findByCategoryIdOrderByDateDesc(categoryId));
+    }
+
+    private List<ExpenseResponse> mapToExpenseResponseList(List<Expense> expenses) {
+        return expenses.stream()
+                .map(expense -> {
+                    Long categoryId = expense.getCategoryId();
+                    CategorySummary category =
+                            categoryId == null
+                                    ? null
+                                    : categoryLookup.getCategorySummaryById(categoryId);
+                    return ExpenseResponse.from(expense, category);
+                })
+                .toList();
     }
 }

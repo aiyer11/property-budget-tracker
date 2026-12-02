@@ -2,14 +2,16 @@ package com.property.budget.tracker.expenses;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.property.budget.tracker.expenses.api.PaymentAccountRequest;
+import com.property.budget.tracker.expenses.api.PaymentAccountSummary;
 import com.property.budget.tracker.expenses.application.PaymentAccountService;
 import com.property.budget.tracker.expenses.domain.PaymentAccount;
 import com.property.budget.tracker.expenses.exception.PaymentAccountNotFoundException;
@@ -35,47 +37,53 @@ class PaymentAccountServiceTest {
     @Test
     void testCreatePaymentAccount() {
         when(paymentAccountRepository.save(any(PaymentAccount.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
+                .thenAnswer(invocation -> {
+                    PaymentAccount paymentAccount = invocation.getArgument(0);
+                    paymentAccount.setId(1L);
+                    return paymentAccount;
+                });
 
-        PaymentAccount result = paymentAccountService.createPaymentAccount(1L, "Checking", true);
+        PaymentAccountSummary result =
+                paymentAccountService.createPaymentAccount(
+                        new PaymentAccountRequest("Checking", true));
 
-        assertEquals(1L, result.getId());
-        assertEquals("Checking", result.getName());
-        assertTrue(result.isActive());
-        verify(paymentAccountRepository).save(result);
+        assertEquals(new PaymentAccountSummary(1L, "Checking"), result);
+        verify(paymentAccountRepository).save(any(PaymentAccount.class));
     }
 
     @Test
     void testUpdatePaymentAccount() {
-        PaymentAccount paymentAccount = new PaymentAccount();
-        paymentAccount.setActive(true);
+        PaymentAccount paymentAccount = new PaymentAccount(1L, "Checking", true);
         when(paymentAccountRepository.findById(1L)).thenReturn(Optional.of(paymentAccount));
-        when(paymentAccountRepository.save(paymentAccount)).thenReturn(paymentAccount);
 
-        PaymentAccount result = paymentAccountService.updatePaymentAccount(1L, "Savings", false);
+        PaymentAccountSummary result =
+                paymentAccountService.updatePaymentAccount(
+                        1L, new PaymentAccountRequest("Savings", false));
 
-        assertSame(paymentAccount, result);
-        assertEquals("Savings", result.getName());
-        assertFalse(result.isActive());
-        verify(paymentAccountRepository).save(paymentAccount);
+        assertEquals(new PaymentAccountSummary(1L, "Savings"), result);
+        assertEquals("Savings", paymentAccount.getName());
+        assertFalse(paymentAccount.isActive());
+        verify(paymentAccountRepository).findById(1L);
+        verify(paymentAccountRepository, never()).save(any(PaymentAccount.class));
     }
 
     @Test
-    void updateMissingPaymentAccountThrows() {
+    void testUpdateMissingPaymentAccountThrowsNotFound() {
         when(paymentAccountRepository.findById(7L)).thenReturn(Optional.empty());
 
         PaymentAccountNotFoundException exception =
                 assertThrows(
                         PaymentAccountNotFoundException.class,
-                        () -> paymentAccountService.updatePaymentAccount(7L, "Checking", true));
+                        () ->
+                                paymentAccountService.updatePaymentAccount(
+                                        7L, new PaymentAccountRequest("Checking", true)));
 
         assertEquals("Payment account not found with ID: 7", exception.getMessage());
     }
 
     @Test
     void testDeactivatePaymentAccount() {
-        PaymentAccount paymentAccount = new PaymentAccount();
-        paymentAccount.setActive(true);
+        PaymentAccount paymentAccount = new PaymentAccount(1L, "Checking", true);
         when(paymentAccountRepository.findById(1L)).thenReturn(Optional.of(paymentAccount));
         when(paymentAccountRepository.save(paymentAccount)).thenReturn(paymentAccount);
 
@@ -86,7 +94,7 @@ class PaymentAccountServiceTest {
     }
 
     @Test
-    void deactivateMissingPaymentAccountThrows() {
+    void testDeactivateMissingPaymentAccountThrowsNotFound() {
         when(paymentAccountRepository.findById(7L)).thenReturn(Optional.empty());
 
         PaymentAccountNotFoundException exception =
@@ -99,11 +107,18 @@ class PaymentAccountServiceTest {
 
     @Test
     void testFindByIsActiveTrueOrderByNameAsc() {
-        List<PaymentAccount> paymentAccounts = List.of(new PaymentAccount());
+        List<PaymentAccount> paymentAccounts =
+                List.of(
+                        new PaymentAccount(1L, "Checking", true),
+                        new PaymentAccount(2L, "Savings", true));
         when(paymentAccountRepository.findByIsActiveTrueOrderByNameAsc())
                 .thenReturn(paymentAccounts);
 
-        assertSame(paymentAccounts, paymentAccountService.findByIsActiveTrueOrderByNameAsc());
+        assertEquals(
+                List.of(
+                        new PaymentAccountSummary(1L, "Checking"),
+                        new PaymentAccountSummary(2L, "Savings")),
+                paymentAccountService.findByIsActiveTrueOrderByNameAsc());
         verify(paymentAccountRepository).findByIsActiveTrueOrderByNameAsc();
     }
 

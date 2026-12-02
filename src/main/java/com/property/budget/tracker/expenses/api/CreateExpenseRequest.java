@@ -9,7 +9,7 @@ import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-public record ExpenseRequest(
+public record CreateExpenseRequest(
         @NotNull LocalDate date,
         @NotBlank @Size(max = 255) String description,
         @NotNull @Digits(integer = 12, fraction = 2) BigDecimal amount,

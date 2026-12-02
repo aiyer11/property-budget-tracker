@@ -1,5 +1,7 @@
 package com.property.budget.tracker.expenses.application;
 
+import com.property.budget.tracker.expenses.api.PaymentAccountRequest;
+import com.property.budget.tracker.expenses.api.PaymentAccountSummary;
 import com.property.budget.tracker.expenses.domain.PaymentAccount;
 import com.property.budget.tracker.expenses.exception.PaymentAccountNotFoundException;
 import com.property.budget.tracker.expenses.persistance.PaymentAccountRepository;
@@ -7,6 +9,7 @@ import com.property.budget.tracker.expenses.persistance.PaymentAccountRepository
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class PaymentAccountService {
@@ -17,19 +20,24 @@ public class PaymentAccountService {
         this.paymentAccountRepository = paymentAccountRepository;
     }
 
-    public PaymentAccount createPaymentAccount(Long id, String name, boolean isActive) {
-        return paymentAccountRepository.save(new PaymentAccount(id, name, isActive));
+    public PaymentAccountSummary createPaymentAccount(PaymentAccountRequest paymentAccountRequest) {
+        PaymentAccount paymentAccount = new PaymentAccount();
+        paymentAccount.setName(paymentAccountRequest.name());
+        paymentAccount.setActive(paymentAccountRequest.isActive());
+        paymentAccount = paymentAccountRepository.save(paymentAccount);
+        return new PaymentAccountSummary(paymentAccount.getId(), paymentAccount.getName());
     }
 
-    public PaymentAccount updatePaymentAccount(Long id, String name, boolean isActive) {
+    public PaymentAccountSummary updatePaymentAccount(
+            Long id, PaymentAccountRequest paymentAccountRequest) {
         PaymentAccount paymentAccount =
                 paymentAccountRepository
                         .findById(id)
                         .orElseThrow(() -> new PaymentAccountNotFoundException(id));
-        paymentAccount.setName(name);
-        paymentAccount.setActive(isActive);
+        paymentAccount.setName(paymentAccountRequest.name());
+        paymentAccount.setActive(paymentAccountRequest.isActive());
 
-        return paymentAccountRepository.save(paymentAccount);
+        return new PaymentAccountSummary(paymentAccount.getId(), paymentAccount.getName());
     }
 
     public void deactivatePaymentAccount(Long id) {
@@ -41,8 +49,11 @@ public class PaymentAccountService {
         paymentAccountRepository.save(paymentAccount);
     }
 
-    public List<PaymentAccount> findByIsActiveTrueOrderByNameAsc() {
-        return paymentAccountRepository.findByIsActiveTrueOrderByNameAsc();
+    public List<PaymentAccountSummary> findByIsActiveTrueOrderByNameAsc() {
+        return paymentAccountRepository.findByIsActiveTrueOrderByNameAsc().stream()
+                .map(paymentAccount ->
+                        new PaymentAccountSummary(paymentAccount.getId(), paymentAccount.getName()))
+                .collect(Collectors.toList());
     }
 
     public boolean existsByNameIgnoreCase(String name) {
