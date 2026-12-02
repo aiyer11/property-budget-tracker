@@ -15,7 +15,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-@Table
+@Table(name = "payment_accounts")
 @AllArgsConstructor
 @NoArgsConstructor
 public class PaymentAccount {

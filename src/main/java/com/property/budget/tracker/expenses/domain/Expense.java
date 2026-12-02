@@ -35,7 +35,7 @@ public class Expense {
     @Column(nullable = false)
     private String description;
 
-    @Column(name = "category_id", nullable = false)
+    @Column(name = "category_id")
     private Long categoryId;
 
     @Column(nullable = false, precision = 12, scale = 2)
@@ -45,7 +45,8 @@ public class Expense {
     @JoinColumn(name = "payment_account_id", nullable = false)
     private PaymentAccount paymentAccount;
 
-    @Column private String note;
+    @Column(length = 1000)
+    private String note;
 
     @Column(nullable = false, updatable = false)
     @CreationTimestamp
