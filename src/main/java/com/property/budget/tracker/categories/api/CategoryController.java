@@ -1,6 +1,8 @@
-package com.property.budget.tracker.categories;
+package com.property.budget.tracker.categories.api;
 
-import java.util.List;
+import com.property.budget.tracker.categories.application.CategoryService;
+import com.property.budget.tracker.categories.domain.Category;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -10,6 +12,8 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/categories")
@@ -22,19 +26,28 @@ public class CategoryController {
     }
 
     @PostMapping("/create")
-    public ResponseEntity<Category> create(@RequestParam String name, @RequestParam String type, @RequestParam(required = false) String description) {
+    public ResponseEntity<Category> create(
+            @RequestParam String name,
+            @RequestParam String type,
+            @RequestParam(required = false) String description) {
         return ResponseEntity.ok(categoryService.create(name, type, description));
     }
 
     @PatchMapping("/rename")
-    public ResponseEntity<Category> renameCategory(@RequestParam String currentName, @RequestParam String newName) {
+    public ResponseEntity<Category> renameCategory(
+            @RequestParam String currentName, @RequestParam String newName) {
         return ResponseEntity.ok(categoryService.renameCategory(currentName, newName));
     }
 
     @PutMapping("/update/{id}")
-    public ResponseEntity<Category> updateCategory(@PathVariable Long id, @RequestParam String name, @RequestParam String type, @RequestParam(required = false) String description, @RequestParam boolean isActive) {
-        return ResponseEntity.ok(categoryService.updateCategory(
-                id, name, type, description, isActive));
+    public ResponseEntity<Category> updateCategory(
+            @PathVariable Long id,
+            @RequestParam String name,
+            @RequestParam String type,
+            @RequestParam(required = false) String description,
+            @RequestParam boolean isActive) {
+        return ResponseEntity.ok(
+                categoryService.updateCategory(id, name, type, description, isActive));
     }
 
     @GetMapping("/type/{type}")

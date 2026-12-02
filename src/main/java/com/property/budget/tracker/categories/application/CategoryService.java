@@ -1,13 +1,19 @@
-package com.property.budget.tracker.categories;
+package com.property.budget.tracker.categories.application;
 
-import com.property.budget.tracker.exceptions.DuplicateCategoryException;
-import com.property.budget.tracker.exceptions.InvalidCategoryException;
-import com.property.budget.tracker.exceptions.CategoryNotFoundException;
-import java.util.List;
+import com.property.budget.tracker.categories.api.CategoryLookup;
+import com.property.budget.tracker.categories.api.CategorySummary;
+import com.property.budget.tracker.categories.domain.Category;
+import com.property.budget.tracker.categories.exceptions.CategoryNotFoundException;
+import com.property.budget.tracker.categories.exceptions.DuplicateCategoryException;
+import com.property.budget.tracker.categories.exceptions.InvalidCategoryException;
+import com.property.budget.tracker.categories.persistance.CategoryRepository;
+
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
-public class CategoryService {
+public class CategoryService implements CategoryLookup {
 
     private final CategoryRepository categoryRepository;
 
@@ -29,19 +35,25 @@ public class CategoryService {
     }
 
     public Category renameCategory(String currentName, String newName) {
-        Category category = categoryRepository.findByNameIgnoreCase(requireText(currentName, "name"))
-                .orElseThrow(() -> new CategoryNotFoundException(currentName));
+        Category category =
+                categoryRepository
+                        .findByNameIgnoreCase(requireText(currentName, "name"))
+                        .orElseThrow(() -> new CategoryNotFoundException(currentName));
         String normalizedNewName = requireText(newName, "name");
-        if (categoryRepository.existsByNameIgnoreCaseAndIdNot(normalizedNewName, category.getId())) {
+        if (categoryRepository.existsByNameIgnoreCaseAndIdNot(
+                normalizedNewName, category.getId())) {
             throw new DuplicateCategoryException(normalizedNewName);
         }
         category.setName(normalizedNewName);
         return categoryRepository.save(category);
     }
 
-    public Category updateCategory(Long id, String name, String type, String description, boolean isActive) {
-        Category category = categoryRepository.findById(id)
-                .orElseThrow(() -> new CategoryNotFoundException(id));
+    public Category updateCategory(
+            Long id, String name, String type, String description, boolean isActive) {
+        Category category =
+                categoryRepository
+                        .findById(id)
+                        .orElseThrow(() -> new CategoryNotFoundException(id));
         String normalizedName = requireText(name, "name");
         if (categoryRepository.existsByNameIgnoreCaseAndIdNot(normalizedName, category.getId())) {
             throw new DuplicateCategoryException(normalizedName);
@@ -58,12 +70,12 @@ public class CategoryService {
     }
 
     public Category findById(Long id) {
-        return categoryRepository.findById(id)
-                .orElseThrow(() -> new CategoryNotFoundException(id));
+        return categoryRepository.findById(id).orElseThrow(() -> new CategoryNotFoundException(id));
     }
 
     public Category findByName(String name) {
-        return categoryRepository.findByNameIgnoreCase(requireText(name, "name"))
+        return categoryRepository
+                .findByNameIgnoreCase(requireText(name, "name"))
                 .orElseThrow(() -> new CategoryNotFoundException(name));
     }
 
@@ -72,10 +84,18 @@ public class CategoryService {
     }
 
     public void deactivateCategory(Long id) {
-        Category category = categoryRepository.findById(id)
-                .orElseThrow(() -> new CategoryNotFoundException(id));
+        Category category =
+                categoryRepository
+                        .findById(id)
+                        .orElseThrow(() -> new CategoryNotFoundException(id));
         category.setActive(false);
         categoryRepository.save(category);
+    }
+
+    @Override
+    public CategorySummary getCategorySummaryById(Long id) {
+        Category category = findById(id);
+        return new CategorySummary(category.getId(), category.getName(), category.getType());
     }
 
     private static String requireText(String value, String field) {

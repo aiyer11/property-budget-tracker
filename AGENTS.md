@@ -34,8 +34,6 @@
 - Do not expose SQL, database constraint details, stack traces, or other internal implementation details in API responses.
 
 ## Tests
-
-- Add focused tests for new behavior, including relevant invalid-input and error cases.
 - Name happy-path tests `test<ProductionMethod>` (for example, `testCreate`).
 - Name error and edge-case tests with a concise condition and outcome (for example, `createBlankNameThrowsInvalidCategory`, `findMissingCategoryThrowsNotFound`).
 - Test module behavior at the service layer; add persistence or controller tests when database mapping or HTTP behavior is part of the change.

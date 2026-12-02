@@ -1,6 +1,7 @@
-package com.property.budget.tracker.exceptions;
+package com.property.budget.tracker.categories.exceptions;
 
 public class CategoryNotFoundException extends RuntimeException {
+
     public CategoryNotFoundException(Long id) {
         super("Category not found with id: " + id);
     }

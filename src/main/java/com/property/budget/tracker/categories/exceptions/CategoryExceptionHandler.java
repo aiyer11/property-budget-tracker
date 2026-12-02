@@ -1,4 +1,4 @@
-package com.property.budget.tracker.exceptions;
+package com.property.budget.tracker.categories.exceptions;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -8,30 +8,26 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 @RestControllerAdvice
-public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+public class CategoryExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(CategoryNotFoundException.class)
-    public ResponseEntity<ProblemDetail> handleNotFound(
-            CategoryNotFoundException ex) {
+    public ResponseEntity<ProblemDetail> handleNotFound(CategoryNotFoundException ex) {
         return problem(HttpStatus.NOT_FOUND, "Category not found", ex.getMessage());
     }
 
+    private ResponseEntity<ProblemDetail> problem(HttpStatus status, String title, String detail) {
+        ProblemDetail body = ProblemDetail.forStatusAndDetail(status, detail);
+        body.setTitle(title);
+        return ResponseEntity.status(status).body(body);
+    }
+
     @ExceptionHandler(InvalidCategoryException.class)
-    public ResponseEntity<ProblemDetail> handleInvalidCategory(
-            InvalidCategoryException ex) {
+    public ResponseEntity<ProblemDetail> handleInvalidCategory(InvalidCategoryException ex) {
         return problem(HttpStatus.BAD_REQUEST, "Invalid category", ex.getMessage());
     }
 
     @ExceptionHandler(DuplicateCategoryException.class)
-    public ResponseEntity<ProblemDetail> handleDuplicate(
-            DuplicateCategoryException ex) {
+    public ResponseEntity<ProblemDetail> handleDuplicate(DuplicateCategoryException ex) {
         return problem(HttpStatus.CONFLICT, "Category already exists", ex.getMessage());
-    }
-
-    private ResponseEntity<ProblemDetail> problem(
-            HttpStatus status, String title, String detail) {
-        ProblemDetail body = ProblemDetail.forStatusAndDetail(status, detail);
-        body.setTitle(title);
-        return ResponseEntity.status(status).body(body);
     }
 }
