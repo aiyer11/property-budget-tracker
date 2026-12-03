@@ -4,9 +4,11 @@ import com.property.budget.tracker.expenses.application.ExpenseService;
 
 import jakarta.validation.Valid;
 
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -29,6 +31,14 @@ public class ExpenseController {
     @PostMapping("/createExpense")
     public ResponseEntity<ExpenseResponse> createExpense(
             @Valid @RequestBody CreateExpenseRequest expenseRequest) {
+        ExpenseResponse expenseResponse = expenseService.createExpense(expenseRequest);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(expenseResponse);
+    }
+
+    @PostMapping("/createExpense/form")
+    public ResponseEntity<ExpenseResponse> createExpenseFromParameters(
+            @Valid @ParameterObject @ModelAttribute CreateExpenseRequest expenseRequest) {
         ExpenseResponse expenseResponse = expenseService.createExpense(expenseRequest);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(expenseResponse);
