@@ -2,8 +2,10 @@ package com.property.budget.tracker.expenses.api;
 
 import com.property.budget.tracker.expenses.application.PaymentAccountService;
 
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -26,6 +28,12 @@ public class PaymentAccountController {
     @PostMapping("/createPaymentAccount")
     public ResponseEntity<PaymentAccountSummary> createPaymentAccount(
             @RequestBody PaymentAccountRequest paymentAccountRequest) {
+        return ResponseEntity.ok(paymentAccountService.createPaymentAccount(paymentAccountRequest));
+    }
+
+    @PostMapping("/createPaymentAccount/form")
+    public ResponseEntity<PaymentAccountSummary> createPaymentAccountFromParameters(
+            @ParameterObject @ModelAttribute PaymentAccountRequest paymentAccountRequest) {
         return ResponseEntity.ok(paymentAccountService.createPaymentAccount(paymentAccountRequest));
     }
 
