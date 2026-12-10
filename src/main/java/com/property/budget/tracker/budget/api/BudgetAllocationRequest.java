@@ -1,6 +1,13 @@
 package com.property.budget.tracker.budget.api;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
-public record BudgetAllocationRequest(LocalDate date, Long categoryId, BigDecimal plannedAmount) {}
+import java.math.BigDecimal;
+import java.time.YearMonth;
+
+public record BudgetAllocationRequest(
+        @NotNull YearMonth month,
+        @NotNull @Positive Long categoryId,
+        @NotNull @Positive @Digits(integer = 10, fraction = 2) BigDecimal plannedAmount) {}

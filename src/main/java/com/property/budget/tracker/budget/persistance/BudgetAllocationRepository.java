@@ -16,4 +16,6 @@ public interface BudgetAllocationRepository extends JpaRepository<BudgetAllocati
 
     Optional<BudgetAllocation> findByMonthStartAndCategoryIdOrderByCategoryId(
             LocalDate monthStart, Long categoryId);
+
+    boolean existsByMonthStartAndCategoryId(LocalDate monthStart, Long categoryId);
 }
