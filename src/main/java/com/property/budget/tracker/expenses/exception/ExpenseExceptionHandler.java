@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
-@RestControllerAdvice
+@RestControllerAdvice("com.property.budget.tracker.expenses.api")
 public class ExpenseExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(ExpenseNotFoundException.class)
@@ -19,6 +19,12 @@ public class ExpenseExceptionHandler extends ResponseEntityExceptionHandler {
     public ResponseEntity<ProblemDetail> handlePaymentAccountNotFound(
             PaymentAccountNotFoundException ex) {
         return problem(HttpStatus.NOT_FOUND, "Payment account not found", ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidExpenseCategoryException.class)
+    public ResponseEntity<ProblemDetail> handleInvalidExpenseCategory(
+            InvalidExpenseCategoryException ex) {
+        return problem(HttpStatus.BAD_REQUEST, "Invalid expense category", ex.getMessage());
     }
 
     private ResponseEntity<ProblemDetail> problem(HttpStatus status, String title, String detail) {

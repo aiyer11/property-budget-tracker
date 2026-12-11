@@ -53,7 +53,8 @@ class ExpenseServiceTest {
     void testCreateExpense() {
         LocalDate date = LocalDate.of(2023, 11, 1);
         PaymentAccount paymentAccount = new PaymentAccount(1L, "Bank Account", true);
-        CategorySummary category = new CategorySummary(2L, "Groceries", "EXPENSE");
+        Optional<CategorySummary> category =
+                Optional.ofNullable(new CategorySummary(2L, "Groceries", "EXPENSE"));
         when(categoryLookup.getCategorySummaryById(2L)).thenReturn(category);
         when(paymentAccountRepository.findById(1L)).thenReturn(Optional.of(paymentAccount));
         when(expenseRepository.save(any(Expense.class)))
@@ -126,7 +127,10 @@ class ExpenseServiceTest {
     @Test
     void testUpdateExpense() {
         PaymentAccount paymentAccount = new PaymentAccount(1L, "Bank Account", true);
-        CategorySummary category = new CategorySummary(3L, "Housing", "EXPENSE");
+        Optional<CategorySummary> category =
+                Optional.of(new CategorySummary(3L, "Housing", "EXPENSE"));
+        when(paymentAccountRepository.findById(1L)).thenReturn(Optional.of(paymentAccount));
+        when(categoryLookup.getCategorySummaryById(3L)).thenReturn(category);
         when(paymentAccountRepository.findById(1L)).thenReturn(Optional.of(paymentAccount));
         when(categoryLookup.getCategorySummaryById(3L)).thenReturn(category);
         Expense expense = expenseWithCategory(2L);
@@ -157,7 +161,11 @@ class ExpenseServiceTest {
     @Test
     void testUpdateWithUndefinedFieldsPreservesExistingValues() {
         Expense expense = expenseWithCategory(2L);
-        CategorySummary category = new CategorySummary(2L, "Groceries", "EXPENSE");
+        Optional<CategorySummary> category =
+                Optional.of(new CategorySummary(2L, "Groceries", "EXPENSE"));
+        when(paymentAccountRepository.findById(1L))
+                .thenReturn(Optional.of(new PaymentAccount(1L, "Bank Account", true)));
+        when(categoryLookup.getCategorySummaryById(2L)).thenReturn(category);
         when(expenseRepository.findById(1L)).thenReturn(Optional.of(expense));
         when(categoryLookup.getCategorySummaryById(2L)).thenReturn(category);
 
@@ -185,7 +193,7 @@ class ExpenseServiceTest {
         Expense expense = expenseWithCategory(2L);
         when(expenseRepository.findById(1L)).thenReturn(Optional.of(expense));
         when(categoryLookup.getCategorySummaryById(2L))
-                .thenReturn(new CategorySummary(2L, "Groceries", "EXPENSE"));
+                .thenReturn(Optional.of(new CategorySummary(2L, "Groceries", "EXPENSE")));
 
         ExpenseResponse result =
                 expenseService.updateExpense(
@@ -292,7 +300,8 @@ class ExpenseServiceTest {
         LocalDate start = LocalDate.of(2023, 1, 1);
         LocalDate end = LocalDate.of(2023, 12, 31);
         Expense expense = expenseWithCategory(2L);
-        CategorySummary category = new CategorySummary(2L, "Groceries", "EXPENSE");
+        Optional<CategorySummary> category =
+                Optional.of(new CategorySummary(2L, "Groceries", "EXPENSE"));
         when(expenseRepository.findByDateBetweenOrderByDateDesc(start, end))
                 .thenReturn(List.of(expense));
         when(categoryLookup.getCategorySummaryById(2L)).thenReturn(category);
@@ -325,7 +334,8 @@ class ExpenseServiceTest {
             java.util.function.Supplier<List<Expense>> repositoryCall,
             java.util.function.Supplier<List<ExpenseResponse>> serviceCall) {
         Expense expense = expenseWithCategory(2L);
-        CategorySummary category = new CategorySummary(2L, "Groceries", "EXPENSE");
+        Optional<CategorySummary> category =
+                Optional.of(new CategorySummary(2L, "Groceries", "EXPENSE"));
         when(repositoryCall.get()).thenReturn(List.of(expense));
         when(categoryLookup.getCategorySummaryById(2L)).thenReturn(category);
 
@@ -335,12 +345,12 @@ class ExpenseServiceTest {
         assertMappedExpense(result.get(0), category);
     }
 
-    private void assertMappedExpense(ExpenseResponse result, CategorySummary category) {
+    private void assertMappedExpense(ExpenseResponse result, Optional<CategorySummary> category) {
         assertEquals(5L, result.id());
         assertEquals(LocalDate.of(2023, 11, 1), result.date());
         assertEquals("Coffee", result.description());
         assertEquals(BigDecimal.valueOf(4.50), result.amount());
-        assertEquals(category, result.category());
+        assertEquals(category.orElse(null), result.category());
         assertEquals(new PaymentAccountSummary(1L, "Bank Account"), result.paymentAccount());
         assertEquals("Morning coffee", result.note());
     }

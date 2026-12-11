@@ -1,5 +1,7 @@
 package com.property.budget.tracker.categories.api;
 
+import java.util.Optional;
+
 public interface CategoryLookup {
-    CategorySummary getCategorySummaryById(Long categoryId);
+    Optional<CategorySummary> getCategorySummaryById(Long categoryId);
 }

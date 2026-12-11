@@ -8,6 +8,7 @@ import com.property.budget.tracker.expenses.api.UpdateExpenseRequest;
 import com.property.budget.tracker.expenses.domain.Expense;
 import com.property.budget.tracker.expenses.domain.PaymentAccount;
 import com.property.budget.tracker.expenses.exception.ExpenseNotFoundException;
+import com.property.budget.tracker.expenses.exception.InvalidExpenseCategoryException;
 import com.property.budget.tracker.expenses.exception.PaymentAccountNotFoundException;
 import com.property.budget.tracker.expenses.persistance.ExpenseRepository;
 import com.property.budget.tracker.expenses.persistance.PaymentAccountRepository;
@@ -41,7 +42,10 @@ public class ExpenseService {
         CategorySummary category =
                 request.categoryId() == null
                         ? null
-                        : categoryLookup.getCategorySummaryById(request.categoryId());
+                        : categoryLookup
+                                .getCategorySummaryById(request.categoryId())
+                                .orElseThrow(() ->
+                                        new InvalidExpenseCategoryException(request.categoryId()));
         PaymentAccount paymentAccount =
                 paymentAccountRepository
                         .findById(request.paymentAccountId())
@@ -93,7 +97,11 @@ public class ExpenseService {
 
         Long categoryId = expense.getCategoryId();
         CategorySummary category =
-                categoryId == null ? null : categoryLookup.getCategorySummaryById(categoryId);
+                categoryId == null
+                        ? null
+                        : categoryLookup
+                                .getCategorySummaryById(categoryId)
+                                .orElseThrow(() -> new InvalidExpenseCategoryException(categoryId));
 
         return ExpenseResponse.from(expense, category);
     }
@@ -134,7 +142,11 @@ public class ExpenseService {
                     CategorySummary category =
                             categoryId == null
                                     ? null
-                                    : categoryLookup.getCategorySummaryById(categoryId);
+                                    : categoryLookup
+                                            .getCategorySummaryById(categoryId)
+                                            .orElseThrow(() ->
+                                                    new InvalidExpenseCategoryException(
+                                                            categoryId));
                     return ExpenseResponse.from(expense, category);
                 })
                 .toList();

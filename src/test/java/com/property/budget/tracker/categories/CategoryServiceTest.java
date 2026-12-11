@@ -268,7 +268,7 @@ class CategoryServiceTest {
         category.setType("EXPENSE");
         when(categoryRepository.findById(1L)).thenReturn(Optional.of(category));
 
-        CategorySummary result = categoryService.getCategorySummaryById(1L);
+        Optional<CategorySummary> result = categoryService.getCategorySummaryById(1L);
 
         assertEquals(new CategorySummary(1L, "Housing", "EXPENSE"), result);
         verify(categoryRepository).findById(1L);
