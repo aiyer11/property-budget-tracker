@@ -24,6 +24,7 @@ import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.List;
 import java.util.Optional;
 
 class BudgetServiceTest {
@@ -119,5 +120,49 @@ class BudgetServiceTest {
 
         assertEquals("Budget allocation not found for categoryId: 7", exception.getMessage());
         verify(budgetAllocationRepository, never()).save(any(BudgetAllocation.class));
+    }
+
+    @Test
+    void testGetBudgetSummaryForMonth() {
+        YearMonth month = YearMonth.of(2026, 4);
+        BudgetAllocation allocation1 = new BudgetAllocation();
+        allocation1.setMonthStart(LocalDate.of(2026, 4, 1));
+        allocation1.setCategoryId(1L);
+        allocation1.setPlannedAmount(new BigDecimal("500.00"));
+
+        BudgetAllocation allocation2 = new BudgetAllocation();
+        allocation2.setMonthStart(LocalDate.of(2026, 4, 1));
+        allocation2.setCategoryId(2L);
+        allocation2.setPlannedAmount(new BigDecimal("800.00"));
+
+        when(budgetAllocationRepository.findAllByMonthStart(LocalDate.of(2026, 4, 1)))
+                .thenReturn(List.of(allocation1, allocation2));
+        when(categoryLookup.getCategorySummaryById(1L))
+                .thenReturn(new CategorySummary(1L, "Food", "EXPENSE"));
+        when(categoryLookup.getCategorySummaryById(2L))
+                .thenReturn(new CategorySummary(2L, "Transport", "EXPENSE"));
+
+        List<BudgetSummary> summaries = budgetService.getBudgetSummaryForMonth(month);
+
+        assertEquals(2, summaries.size());
+        assertEquals(
+                new BudgetSummary(
+                        new CategorySummary(1L, "Food", "EXPENSE"), new BigDecimal("500.00")),
+                summaries.get(0));
+        assertEquals(
+                new BudgetSummary(
+                        new CategorySummary(2L, "Transport", "EXPENSE"), new BigDecimal("800.00")),
+                summaries.get(1));
+    }
+
+    @Test
+    void testGetBudgetSummaryForMonthWithNoAllocations() {
+        YearMonth month = YearMonth.of(2026, 5);
+        when(budgetAllocationRepository.findAllByMonthStart(LocalDate.of(2026, 5, 1)))
+                .thenReturn(List.of());
+
+        List<BudgetSummary> summaries = budgetService.getBudgetSummaryForMonth(month);
+
+        assertEquals(0, summaries.size());
     }
 }

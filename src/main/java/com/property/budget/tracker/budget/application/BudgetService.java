@@ -11,6 +11,9 @@ import com.property.budget.tracker.categories.api.CategorySummary;
 
 import org.springframework.stereotype.Service;
 
+import java.time.YearMonth;
+import java.util.List;
+
 @Service
 public class BudgetService {
 
@@ -50,5 +53,17 @@ public class BudgetService {
         allocation.setPlannedAmount(request.plannedAmount());
         budgetAllocationRepository.save(allocation);
         return new BudgetSummary(categorySummary, request.plannedAmount());
+    }
+
+    public List<BudgetSummary> getBudgetSummaryForMonth(YearMonth month) {
+        List<BudgetAllocation> allocations =
+                budgetAllocationRepository.findAllByMonthStart(month.atDay(1));
+        return allocations.stream()
+                .map(allocation -> {
+                    CategorySummary categorySummary =
+                            categoryLookup.getCategorySummaryById(allocation.getCategoryId());
+                    return new BudgetSummary(categorySummary, allocation.getPlannedAmount());
+                })
+                .toList();
     }
 }
