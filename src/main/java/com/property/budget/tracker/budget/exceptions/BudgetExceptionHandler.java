@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
-@RestControllerAdvice
+@RestControllerAdvice("com.property.budget.tracker.budget.api")
 public class BudgetExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(BudgetAllocationNotFoundException.class)

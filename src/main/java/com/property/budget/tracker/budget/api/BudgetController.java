@@ -42,16 +42,14 @@ public class BudgetController {
 
     @GetMapping("/getBudgetSummaryForMonth")
     public ResponseEntity<List<BudgetSummary>> getBudgetSummaryForMonth(
-            @RequestParam String month) {
-        YearMonth yearMonth = YearMonth.parse(month);
+            @RequestParam YearMonth yearMonth) {
         List<BudgetSummary> budgetSummaries = budgetService.getBudgetSummaryForMonth(yearMonth);
         return ResponseEntity.ok(budgetSummaries);
     }
 
     @PostMapping("/deleteBudgetAllocation")
     public ResponseEntity<Void> deleteBudgetAllocation(
-            @RequestParam String month, @RequestParam Long categoryId) {
-        YearMonth yearMonth = YearMonth.parse(month);
+            @RequestParam YearMonth yearMonth, @RequestParam Long categoryId) {
         budgetService.deleteBudgetAllocation(yearMonth, categoryId);
         return ResponseEntity.noContent().build();
     }
