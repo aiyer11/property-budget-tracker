@@ -4,6 +4,7 @@ import com.property.budget.tracker.budget.application.BudgetService;
 
 import jakarta.validation.Valid;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -29,7 +30,7 @@ public class BudgetController {
     public ResponseEntity<BudgetSummary> createBudgetAllocation(
             @RequestBody @Valid BudgetAllocationRequest request) {
         BudgetSummary budgetSummary = budgetService.createBudgetAllocation(request);
-        return ResponseEntity.ok(budgetSummary);
+        return ResponseEntity.status(HttpStatus.CREATED).body(budgetSummary);
     }
 
     @PostMapping("/updateBudgetAllocation")
@@ -45,5 +46,13 @@ public class BudgetController {
         YearMonth yearMonth = YearMonth.parse(month);
         List<BudgetSummary> budgetSummaries = budgetService.getBudgetSummaryForMonth(yearMonth);
         return ResponseEntity.ok(budgetSummaries);
+    }
+
+    @PostMapping("/deleteBudgetAllocation")
+    public ResponseEntity<Void> deleteBudgetAllocation(
+            @RequestParam String month, @RequestParam Long categoryId) {
+        YearMonth yearMonth = YearMonth.parse(month);
+        budgetService.deleteBudgetAllocation(yearMonth, categoryId);
+        return ResponseEntity.noContent().build();
     }
 }

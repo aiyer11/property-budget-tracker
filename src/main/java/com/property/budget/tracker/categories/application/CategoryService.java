@@ -11,6 +11,7 @@ import com.property.budget.tracker.categories.persistance.CategoryRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class CategoryService implements CategoryLookup {
@@ -93,9 +94,12 @@ public class CategoryService implements CategoryLookup {
     }
 
     @Override
-    public CategorySummary getCategorySummaryById(Long id) {
-        Category category = findById(id);
-        return new CategorySummary(category.getId(), category.getName(), category.getType());
+    public Optional<CategorySummary> getCategorySummaryById(Long id) {
+        return categoryRepository
+                .findById(id)
+                .map(category ->
+                        new CategorySummary(
+                                category.getId(), category.getName(), category.getType()));
     }
 
     private static String requireText(String value, String field) {

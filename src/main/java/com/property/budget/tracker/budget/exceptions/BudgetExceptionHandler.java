@@ -22,6 +22,12 @@ public class BudgetExceptionHandler extends ResponseEntityExceptionHandler {
         return problem(HttpStatus.CONFLICT, "Duplicate Budget Allocation", ex.getMessage());
     }
 
+    @ExceptionHandler(InvalidBudgetCategoryException.class)
+    public ResponseEntity<ProblemDetail> handleInvalidBudgetCategory(
+            InvalidBudgetCategoryException ex) {
+        return problem(HttpStatus.BAD_REQUEST, "Invalid Budget Category", ex.getMessage());
+    }
+
     private ResponseEntity<ProblemDetail> problem(HttpStatus status, String title, String detail) {
         ProblemDetail body = ProblemDetail.forStatusAndDetail(status, detail);
         body.setTitle(title);

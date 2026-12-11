@@ -46,7 +46,7 @@ class BudgetServiceTest {
         CategorySummary category = new CategorySummary(2L, "Housing", "EXPENSE");
         BudgetAllocationRequest request =
                 new BudgetAllocationRequest(month, 2L, new BigDecimal("1500.00"));
-        when(categoryLookup.getCategorySummaryById(2L)).thenReturn(category);
+        when(categoryLookup.getCategorySummaryById(2L)).thenReturn(Optional.of(category));
         when(budgetAllocationRepository.existsByMonthStartAndCategoryId(
                         LocalDate.of(2026, 1, 1), 2L))
                 .thenReturn(false);
@@ -68,7 +68,7 @@ class BudgetServiceTest {
         BudgetAllocationRequest request =
                 new BudgetAllocationRequest(YearMonth.of(2026, 1), 2L, new BigDecimal("1500.00"));
         when(categoryLookup.getCategorySummaryById(2L))
-                .thenReturn(new CategorySummary(2L, "Housing", "EXPENSE"));
+                .thenReturn(Optional.of(new CategorySummary(2L, "Housing", "EXPENSE")));
         when(budgetAllocationRepository.existsByMonthStartAndCategoryId(
                         LocalDate.of(2026, 1, 1), 2L))
                 .thenReturn(true);
@@ -90,7 +90,7 @@ class BudgetServiceTest {
         allocation.setMonthStart(LocalDate.of(2026, 2, 1));
         allocation.setCategoryId(3L);
         allocation.setPlannedAmount(new BigDecimal("300.00"));
-        when(categoryLookup.getCategorySummaryById(3L)).thenReturn(category);
+        when(categoryLookup.getCategorySummaryById(3L)).thenReturn(Optional.of(category));
         when(budgetAllocationRepository.findByMonthStartAndCategoryId(LocalDate.of(2026, 2, 1), 3L))
                 .thenReturn(Optional.of(allocation));
 
@@ -109,7 +109,7 @@ class BudgetServiceTest {
         BudgetAllocationRequest request =
                 new BudgetAllocationRequest(YearMonth.of(2026, 3), 7L, new BigDecimal("100.00"));
         when(categoryLookup.getCategorySummaryById(7L))
-                .thenReturn(new CategorySummary(7L, "Other", "EXPENSE"));
+                .thenReturn(Optional.of(new CategorySummary(7L, "Other", "EXPENSE")));
         when(budgetAllocationRepository.findByMonthStartAndCategoryId(LocalDate.of(2026, 3, 1), 7L))
                 .thenReturn(Optional.empty());
 
@@ -138,9 +138,9 @@ class BudgetServiceTest {
         when(budgetAllocationRepository.findAllByMonthStart(LocalDate.of(2026, 4, 1)))
                 .thenReturn(List.of(allocation1, allocation2));
         when(categoryLookup.getCategorySummaryById(1L))
-                .thenReturn(new CategorySummary(1L, "Food", "EXPENSE"));
+                .thenReturn(Optional.of(new CategorySummary(1L, "Food", "EXPENSE")));
         when(categoryLookup.getCategorySummaryById(2L))
-                .thenReturn(new CategorySummary(2L, "Transport", "EXPENSE"));
+                .thenReturn(Optional.of(new CategorySummary(2L, "Transport", "EXPENSE")));
 
         List<BudgetSummary> summaries = budgetService.getBudgetSummaryForMonth(month);
 
@@ -164,5 +164,41 @@ class BudgetServiceTest {
         List<BudgetSummary> summaries = budgetService.getBudgetSummaryForMonth(month);
 
         assertEquals(0, summaries.size());
+    }
+
+    @Test
+    void testDeleteBudgetAllocation() {
+        YearMonth month = YearMonth.of(2026, 6);
+        Long categoryId = 4L;
+        BudgetAllocation allocation = new BudgetAllocation();
+        allocation.setMonthStart(LocalDate.of(2026, 6, 1));
+        allocation.setCategoryId(categoryId);
+        allocation.setPlannedAmount(new BigDecimal("200.00"));
+
+        when(budgetAllocationRepository.findByMonthStartAndCategoryId(
+                        LocalDate.of(2026, 6, 1), categoryId))
+                .thenReturn(Optional.of(allocation));
+
+        budgetService.deleteBudgetAllocation(month, categoryId);
+
+        verify(budgetAllocationRepository).delete(allocation);
+    }
+
+    @Test
+    void deleteMissingBudgetAllocationThrowsNotFound() {
+        YearMonth month = YearMonth.of(2026, 7);
+        Long categoryId = 5L;
+
+        when(budgetAllocationRepository.findByMonthStartAndCategoryId(
+                        LocalDate.of(2026, 7, 1), categoryId))
+                .thenReturn(Optional.empty());
+
+        BudgetAllocationNotFoundException exception =
+                assertThrows(
+                        BudgetAllocationNotFoundException.class,
+                        () -> budgetService.deleteBudgetAllocation(month, categoryId));
+
+        assertEquals("Budget allocation not found for categoryId: 5", exception.getMessage());
+        verify(budgetAllocationRepository, never()).delete(any(BudgetAllocation.class));
     }
 }
