@@ -73,7 +73,7 @@ class ExpenseServiceTest {
         assertEquals(date, result.date());
         assertEquals("Groceries", result.description());
         assertEquals(BigDecimal.valueOf(45.50), result.amount());
-        assertEquals(category, result.category());
+        assertEquals(category, Optional.of(result.category()));
         assertEquals(new PaymentAccountSummary(1L, "Bank Account"), result.paymentAccount());
         assertEquals("Weekly shop", result.note());
         verify(categoryLookup).getCategorySummaryById(2L);
@@ -183,7 +183,7 @@ class ExpenseServiceTest {
         assertEquals(expense.getDate(), result.date());
         assertEquals(expense.getDescription(), result.description());
         assertEquals(expense.getAmount(), result.amount());
-        assertEquals(category, result.category());
+        assertEquals(category, Optional.of(result.category()));
         assertEquals(new PaymentAccountSummary(1L, "Bank Account"), result.paymentAccount());
         assertEquals(expense.getNote(), result.note());
     }

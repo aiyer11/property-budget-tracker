@@ -270,20 +270,17 @@ class CategoryServiceTest {
 
         Optional<CategorySummary> result = categoryService.getCategorySummaryById(1L);
 
-        assertEquals(new CategorySummary(1L, "Housing", "EXPENSE"), result);
+        assertEquals(Optional.of(new CategorySummary(1L, "Housing", "EXPENSE")), result);
         verify(categoryRepository).findById(1L);
     }
 
     @Test
-    void getCategorySummaryByIdMissingCategoryThrows() {
+    void getCategorySummaryByIdMissingCategoryReturnsEmpty() {
         when(categoryRepository.findById(7L)).thenReturn(Optional.empty());
 
-        CategoryNotFoundException exception =
-                assertThrows(
-                        CategoryNotFoundException.class,
-                        () -> categoryService.getCategorySummaryById(7L));
+        Optional<CategorySummary> result = categoryService.getCategorySummaryById(7L);
 
-        assertEquals("Category not found with id: 7", exception.getMessage());
+        assertEquals(Optional.empty(), result);
         verify(categoryRepository).findById(7L);
     }
 }
